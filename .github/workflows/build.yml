@@ -1,0 +1,38 @@
+name: Bygg iOS-app
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Visa Xcode-version
+        run: xcodebuild -version
+
+      - name: Bygg (osignerad)
+        run: |
+          xcodebuild \
+            -project LavinTest.xcodeproj \
+            -target LavinTest \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Packa .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/LavinTest.app Payload/
+          zip -qry LavinTest.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LavinTest-ipa
+          path: LavinTest.ipa

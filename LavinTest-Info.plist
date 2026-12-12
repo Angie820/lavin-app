@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>bluetooth-peripheral</string>
+		<string>bluetooth-central</string>
+	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mikrofonen används för att lyssna efter signalen från en begravd telefon.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Bluetooth används som fyr så att andra kan hitta telefonen, och för att leta efter andras fyrar.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Rörelsesensorn används för att avgöra om du fortfarande söker eller om telefonen ligger still.</string>
+</dict>
+</plist>
