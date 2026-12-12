@@ -18,14 +18,20 @@ En första testapp för att mäta vad som fungerar genom snö. Den ersätter **i
 
 **Signalinställningar**: färdiga val A–D (500–1000, 800–1600, 1000–2000, 500–2000 Hz) plus reglage för frekvens, svepets längd och tid mellan pulser. **Båda telefonerna måste ha samma inställningar.**
 
-## Installera på din iPhone
+## Installera på din iPhone från Windows (Sideloadly)
 
-1. Du behöver en Mac med Xcode 16 eller senare och ett (gratis) Apple-konto.
-2. Öppna `LavinTest.xcodeproj` i Xcode.
-3. Klicka på projektet LavinTest > fliken *Signing & Capabilities* > välj ditt konto under *Team*. Om Xcode klagar på Bundle Identifier, ändra `com.lavinapp.testapp` till något eget, t.ex. `com.dittnamn.lavintest`.
-4. Koppla iPhonen med kabel, välj den överst i Xcode och tryck ▶︎.
-5. Första gången: på iPhonen, slå på *Inställningar > Integritet och säkerhet > Utvecklarläge*, och godkänn utvecklaren under *Inställningar > Allmänt > VPN och enhetshantering*.
-6. Gör samma sak med den andra telefonen. Med gratiskonto gäller installationen i 7 dagar.
+1. **Hämta appen**: gå till fliken [Actions](../../actions) här på GitHub, klicka på senaste gröna körningen och ladda ner **LavinTest-ipa** längst ner. Packa upp zip-filen, så får du `LavinTest.ipa`.
+2. **Installera iTunes** från apple.com (inte Microsoft Store-versionen) så att Windows känner igen iPhonen. Sideloadly behöver det.
+3. **Installera Sideloadly** från sideloadly.io.
+4. Koppla iPhonen med kabel, lås upp den och tryck *Lita på* den här datorn.
+5. Öppna Sideloadly, dra in `LavinTest.ipa`, skriv in ditt Apple-ID och tryck **Start**. Sideloadly signerar appen med ditt Apple-ID.
+6. På iPhonen: slå på *Inställningar > Integritet och säkerhet > Utvecklarläge* (telefonen startar om). Gå sedan till *Inställningar > Allmänt > VPN och enhetshantering* och lita på ditt Apple-ID.
+7. Gör samma sak med den andra telefonen.
+
+Med ett gratis Apple-ID slutar appen fungera efter 7 dagar. Kör då steg 5 igen.
+
+### Med Mac istället
+Öppna `LavinTest.xcodeproj` i Xcode 16+, välj ditt konto under *Signing & Capabilities > Team*, koppla iPhonen och tryck ▶︎.
 
 ## Förslag på testprotokoll
 
@@ -38,7 +44,6 @@ En första testapp för att mäta vad som fungerar genom snö. Den ersätter **i
 
 ## Kända begränsningar i den här versionen
 
-- Koden är skriven men inte byggd ännu (ingen Mac i min miljö). Får du ett byggfel i Xcode, skicka felmeddelandet så rättar jag det.
 - Sändningen startar direkt när du väljer Sänd. Automatisk start vid fall + stillhet kommer i nästa version.
 - Ingen UWB (exakt avstånd och riktning) än. Det kräver att telefonerna parkopplas först och är en senare version.
 - Bluetooth-räckvidden genom snö är okänd. Det är just det vi ska mäta.
