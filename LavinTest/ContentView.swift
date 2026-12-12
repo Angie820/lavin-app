@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var note = ""
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
@@ -18,10 +19,18 @@ struct ContentView: View {
                 case .transmit: transmitPanel
                 case .receive: receivePanel
                 }
-                settingsPanel
+                settingsPanel.id("settings")
                 logPanel
             }
             .padding()
+        }
+        .onAppear {
+            guard let demo = UserDefaults.standard.string(forKey: "demo") else { return }
+            model.applyDemo(demo)
+            if demo == "settings" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("settings", anchor: .top) }
+            }
+        }
         }
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.userInteracted() })
     }

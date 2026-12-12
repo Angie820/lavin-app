@@ -73,6 +73,7 @@ final class AppModel: ObservableObject {
     private var restartWork: DispatchWorkItem?
     private var volumeObservation: NSKeyValueObservation?
     private var observers: [NSObjectProtocol] = []
+    private var isDemo = false
 
     init() {
         let d = UserDefaults.standard
@@ -175,6 +176,37 @@ final class AppModel: ObservableObject {
 
     func clearLog() { log.removeAll() }
 
+    /// Visar appen med påhittade värden, bara för skärmdumpar (startas med `-demo <läge>`).
+    func applyDemo(_ name: String) {
+        guard ["transmit", "receive", "settings"].contains(name) else { return }
+        isDemo = true
+        if name == "transmit" {
+            mode = .transmit
+            outputVolume = 0.6
+            return
+        }
+        mode = .receive
+        history = (0..<Self.historyLength).map { i in
+            let noise = 11 + Float((i * 7919) % 23) / 10
+            let progress = Float(i) / Float(Self.historyLength)
+            return i % 12 == 5 ? 14 + progress * 14 : noise
+        }
+        snr = 27.6
+        level = -54
+        lastInterval = 3.0
+        audioPeak = 27.6
+        audioTrend = .warmer
+        bleRSSI = -68
+        bleTrend = .warmer
+        bleDevices = 1
+        secondsUntilRevert = 97
+        isMoving = true
+        log = [
+            LogEntry(date: Date(), signal: settings.label, snrNow: 27.6, snrMax10s: 28.1, levelDB: -54, bleRSSI: -68, note: "1 m djup, rakt ovanför, packad snö"),
+            LogEntry(date: Date().addingTimeInterval(-300), signal: settings.label, snrNow: 18.2, snrMax10s: 19.4, levelDB: -51, bleRSSI: -84, note: "1 m djup, 5 m bort"),
+        ]
+    }
+
     var csv: String {
         let f = ISO8601DateFormatter()
         var rows = ["tid;signal;snr_nu_dB;snr_max_10s_dB;ljudniva_dBFS;bluetooth_rssi_dBm;anteckning"]
@@ -272,6 +304,7 @@ final class AppModel: ObservableObject {
     }
 
     private func tick() {
+        if isDemo { return }
         updateHotCold()
         let moving = mode == .receive && Date().timeIntervalSince(lastMotion) < 2
         if moving != isMoving { isMoving = moving }

@@ -1,0 +1,59 @@
+name: Skärmdumpar
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bygg för simulatorn
+        run: |
+          xcodebuild -project LavinTest.xcodeproj -target LavinTest -configuration Debug \
+            -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Ta skärmdumpar
+        run: |
+          SHOTS="$RUNNER_TEMP/shots"; mkdir -p "$SHOTS"
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          ios = [x for k, v in sorted(d.items()) if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+          pro = [x for x in ios if "Pro" in x["name"] and "Max" not in x["name"]]
+          print((pro or ios)[-1]["udid"])')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" build/Debug-iphonesimulator/LavinTest.app
+          for d in off transmit receive settings; do
+            xcrun simctl terminate "$UDID" com.lavinapp.testapp || true
+            xcrun simctl launch "$UDID" com.lavinapp.testapp -demo "$d"
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "$SHOTS/$d.png"
+          done
+          ls -la "$SHOTS"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skarmdumpar
+          path: ${{ runner.temp }}/shots
+
+      - name: Lägg bilderna på grenen screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rqf .
+          cp "$RUNNER_TEMP"/shots/*.png .
+          git add *.png
+          git commit -qm "Skärmdumpar från $GITHUB_SHA"
+          git push -f origin screenshots
